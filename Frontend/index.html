@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colorful Login</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#ff6b6b,#feca57,#48dbfb,#1dd1a1,#5f27cd);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    width:360px;
+    padding:35px;
+    background:rgba(255,255,255,.18);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(0,0,0,.3);
+    color:white;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    background:rgba(255,255,255,.25);
+    color:white;
+    font-size:15px;
+}
+
+input::placeholder{
+    color:#f5f5f5;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(90deg,#ff9f43,#ee5253,#5f27cd);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+p{
+    text-align:center;
+    margin-top:18px;
+}
+
+a{
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+#signUpForm{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="signInForm">
+    <h2>🌈 Sign In</h2>
+
+    <input id="emailSn" type="email" placeholder="Email">
+    <input id="passSn" type="password" placeholder="Password">
+
+    <button onclick="signIn()" id="signInBtn">Sign In</button>
+
+    <p>
+        Don't have an account?
+        <a id="showSignUp">Sign Up</a>
+    </p>
+</div>
+
+<div id="signUpForm">
+    <h2>✨ Sign Up</h2>
+
+    <input id="fullName" type="text" placeholder="Full Name">
+    <input id="emailSp" type="email" placeholder="Email">
+    <input id="passSp" type="password" placeholder="Password">
+
+    <button onclick="signUp()" id="signUpBtn">Create Account</button>
+
+    <p>
+        Already have an account?
+        <a id="showSignIn">Sign In</a>
+    </p>
+</div>
+
+</div>
+
+<script>
+const signInForm = document.getElementById("signInForm");
+const signUpForm = document.getElementById("signUpForm");
+
+document.getElementById("showSignUp").onclick = () => {
+    signInForm.style.display = "none";
+    signUpForm.style.display = "block";
+};
+
+document.getElementById("showSignIn").onclick = () => {
+    signUpForm.style.display = "none";
+    signInForm.style.display = "block";
+};
+
+
+async function signUp(){
+    var fName = document.getElementById("fullName").value 
+    var email = document.getElementById("emailSp").value 
+    var password = document.getElementById("passSp").value
+
+    var object = {
+        "name" : fName,
+        "email" : email,
+        "password" : password
+    }
+
+    var response = await fetch("/signup", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(object),
+        });
+
+    var textResponse = await response.text()
+    if(textResponse == "Authenticated"){
+        
+        window.location.href = "/landing"
+    }
+    else if(textResponse == "User already exists"){
+        alert("This email is already registered with us")
+    }
+}
+
+async function signIn(){
+    var email = document.getElementById("emailSn").value 
+    var password = document.getElementById("passSn").value
+
+    var object = {
+        "email" : email,
+        "password" : password
+    }
+
+    var response = await fetch("/signin", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(object),
+        });
+    
+    var textResponse = await response.text()
+    // console.log(textResponse)
+    if(textResponse != "Please sign up!" || textResponse != "Email or password did not match"){
+        window.location.href = "/landing"
+    }
+    else{
+        alert(textResponse)
+    }
+}
+
+</script>
+
+</body>
+</html>

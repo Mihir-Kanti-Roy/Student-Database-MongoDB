@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management</title>
+  <style>
+    /* ==========================================================================
+       1. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       2. PURE CSS THEME VARIABLES (LIGHT DEFAULT & DARK OVERRIDE)
+       ========================================================================== */
+    .theme-checkbox {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app-wrapper {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --modal-overlay: rgba(15, 23, 42, 0.55);
+      --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      --toast-bg: #ecfdf5;
+      --toast-border: #a7f3d0;
+      --toast-text: #065f46;
+      --radius: 0.5rem;
+
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 2.25rem 1rem;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    #theme-toggle:checked ~ .app-wrapper {
+      --bg-page: #0b1120;
+      --bg-card: #1e293b;
+      --bg-muted: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --danger: #ef4444;
+      --danger-hover: #f87171;
+      --modal-overlay: rgba(2, 6, 23, 0.75);
+      --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);
+      --toast-bg: #064e3b;
+      --toast-border: #059669;
+      --toast-text: #d1fae5;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & HEADER
+       ========================================================================== */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       4. PURE CSS LIGHT / DARK MODE TOGGLE PILL
+       ========================================================================== */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.85rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 9999px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-switch:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 2.25rem;
+      height: 1.25rem;
+      background-color: var(--border-color);
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 1rem;
+      height: 1rem;
+      background-color: var(--bg-card);
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    #theme-toggle:checked ~ .app-wrapper .toggle-track {
+      background-color: var(--primary);
+    }
+
+    #theme-toggle:checked ~ .app-wrapper .toggle-thumb {
+      transform: translateX(1rem);
+    }
+
+    .label-light {
+      display: none;
+    }
+
+    .label-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    #theme-toggle:checked ~ .app-wrapper .label-dark {
+      display: none;
+    }
+
+    #theme-toggle:checked ~ .app-wrapper .label-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* ==========================================================================
+       5. BUTTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8125rem;
+    }
+
+    /* ==========================================================================
+       6. FEEDBACK TOASTS (:target)
+       ========================================================================== */
+    .feedback-toast {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background-color: var(--toast-bg);
+      border: 1px solid var(--toast-border);
+      color: var(--toast-text);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.875rem;
+    }
+
+    .feedback-toast:target {
+      display: flex;
+    }
+
+    .toast-dismiss {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.25rem;
+      background-color: rgba(128, 128, 128, 0.15);
+    }
+
+    /* ==========================================================================
+       7. MAIN CARD: TABLE HEADER & EMPTY STATE
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--bg-muted);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      padding: 3.75rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 9999px;
+      background-color: var(--bg-muted);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .empty-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .empty-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      max-width: 360px;
+      margin-bottom: 1.25rem;
+    }
+
+    .crud-preview-links {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       8. PURE CSS :TARGET MODALS (ADD, EDIT, DELETE)
+       ========================================================================== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      z-index: 50;
+    }
+
+    .modal:target {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+    }
+
+    .modal-box {
+      position: relative;
+      z-index: 10;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      line-height: 1;
+      padding: 0.25rem;
+    }
+
+    .modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 0.875rem 1.25rem;
+      background-color: var(--bg-muted);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .delete-text {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Checkbox Driving Pure CSS Light / Dark Mode -->
+  <input type="checkbox" id="theme-toggle" class="theme-checkbox" aria-label="Toggle dark mode">
+
+  <div class="app-wrapper">
+    <div class="container">
+      <!-- Top Header -->
+      <header class="header">
+        <div>
+          <h1 class="title">Student Management</h1>
+          <p class="subtitle">Manage student records and enrollment details</p>
+        </div>
+
+        <div class="header-actions">
+          <!-- Light / Dark Mode Switch -->
+          <label for="theme-toggle" class="theme-switch" title="Switch color theme">
+            <span class="label-dark">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              Dark Mode
+            </span>
+            <span class="label-light">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              Light Mode
+            </span>
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+
+          <a href="#add-modal" class="btn btn-primary">+ Add Student</a>
+        </div>
+      </header>
+
+      <!-- Submission Feedback Toasts (:target) -->
+      <div id="saved" class="feedback-toast" role="status">
+        <span>Student record saved successfully.</span>
+        <a href="#" class="toast-dismiss">Dismiss</a>
+      </div>
+
+      <div id="deleted" class="feedback-toast" role="status">
+        <span>Student record deleted.</span>
+        <a href="#" class="toast-dismiss">Dismiss</a>
+      </div>
+
+      <!-- Read View: Table Header + Empty State -->
+      <main class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Name</th>
+                <th>Grade / Course</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <section class="empty-state" aria-label="No students found">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <h2 class="empty-title">No students found</h2>
+          <p class="empty-desc">Get started by adding your first student record to the directory.</p>
+          <a href="#add-modal" class="btn btn-primary">+ Add Student</a>
+
+          <div class="crud-preview-links">
+            <span>Preview actions:</span>
+            <a href="#edit-modal" class="btn btn-secondary btn-sm">Edit Dialog</a>
+            <a href="#delete-modal" class="btn btn-secondary btn-sm">Delete Dialog</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ======================================================================
+         ADD STUDENT MODAL (#add-modal)
+         ====================================================================== -->
+    <div id="add-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <a href="#" class="modal-backdrop" aria-label="Close modal"></a>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="add-title" class="modal-title">Add Student</h3>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+        <form action="#saved" method="get">
+          <div class="modal-body">
+            <div class="field">
+              <label for="add-roll">Roll No.</label>
+              <input type="text" id="add-roll" name="roll" placeholder="e.g., STU-101" required>
+            </div>
+            <div class="field">
+              <label for="add-name">Name</label>
+              <input type="text" id="add-name" name="name" placeholder="Enter student full name" required>
+            </div>
+            <div class="field">
+              <label for="add-course">Grade / Course</label>
+              <input type="text" id="add-course" name="course" placeholder="e.g., Grade 10 / B.Sc. CS" required>
+            </div>
+            <div class="field">
+              <label for="add-email">Email</label>
+              <input type="email" id="add-email" name="email" placeholder="student@example.com" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <a href="#" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         EDIT STUDENT MODAL (#edit-modal)
+         ====================================================================== -->
+    <div id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <a href="#" class="modal-backdrop" aria-label="Close modal"></a>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="edit-title" class="modal-title">Edit Student</h3>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+        <form action="#saved" method="get">
+          <div class="modal-body">
+            <div class="field">
+              <label for="edit-roll">Roll No.</label>
+              <input type="text" id="edit-roll" name="roll" placeholder="e.g., STU-101" required>
+            </div>
+            <div class="field">
+              <label for="edit-name">Name</label>
+              <input type="text" id="edit-name" name="name" placeholder="Student full name" required>
+            </div>
+            <div class="field">
+              <label for="edit-course">Grade / Course</label>
+              <input type="text" id="edit-course" name="course" placeholder="e.g., Grade 10 / B.Sc. CS" required>
+            </div>
+            <div class="field">
+              <label for="edit-email">Email</label>
+              <input type="email" id="edit-email" name="email" placeholder="student@example.com" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <a href="#" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         DELETE STUDENT MODAL (#delete-modal)
+         ====================================================================== -->
+    <div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <a href="#" class="modal-backdrop" aria-label="Close modal"></a>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="delete-title" class="modal-title">Delete Student</h3>
+          <a href="#" class="modal-close" aria-label="Close">&times;</a>
+        </div>
+        <div class="modal-body">
+          <p class="delete-text">
+            Are you sure you want to delete this student record? This action cannot be undone.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <a href="#" class="btn btn-secondary">Cancel</a>
+          <a href="#deleted" class="btn btn-danger">Confirm Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
