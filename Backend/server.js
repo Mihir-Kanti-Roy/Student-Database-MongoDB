@@ -33,60 +33,116 @@ const studentSchema = new mongoose.Schema({
   grade: String
 });
 
-const Teacher = mongoose.model('Teacher', teacherSchema);
-const Student = mongoose.model('Student', studentSchema);
+const TeacherModel = mongoose.model('Teacher', teacherSchema);
+const StudentModel = mongoose.model('Student', studentSchema);
 
 app.get("/", function(request, response){
     response.sendFile(path.join(__dirname, "..", "Frontend", "index.html"))
 })
 
-app.get("/studentDatabase", function(request, response){
-    response.sendFile(path.join(__dirname, "..", "Frontend", "homepage.html"))
-})
+app.get("/studentDatabase",
+    // async function(request, response){
+    // let emailInput = request.body.email
+    // let passwordInput = request.body.password
+    // // check for same email in db
+    // var userExisting = await TeacherModel.find({"email":emailInput, "password":passwordInput})
+    //     if(userExisting != ""){
+    //         next()
+    //     }
+    //     else{
+    //         response.sendFile(path.join(__dirname, "..", "Frontend", "error.html"))
+    //     }
+    // },
+    
+    function(request, response){
+        response.sendFile(path.join(__dirname, "..", "Frontend", "homepage.html"))
+    })
 
-app.post("/signup", function(request, response){
+app.post("/signup", async function(request, response){
     let nameInput = request.body.name
     let emailInput = request.body.email
     let passwordInput = request.body.password
     // check for same email in db
+    
     var obj = {
         "name" : nameInput,
         "email" : emailInput,
         "password" : passwordInput
     }
+    var teacher = new TeacherModel(obj);
+    var emailExisting = await TeacherModel.find({"email":emailInput})
+
+    if(emailExisting != ""){
+        await teacher.save()
+        response.send("Teacher saved")
+    }
+    else{
+        response.send("Teacher already exists")
+    }
+    //show homepage after this
 })
 
-app.post("/signin", function(request, response){
+app.post("/signin", async function(request, response){
     let emailInput = request.body.email
     let passwordInput = request.body.password
     // check for same email in db
-    
-})
+    var userExisting = await TeacherModel.find({"email":emailInput, "password":passwordInput})
+        if(userExisting != ""){
+            next()
+        }
+        else{
+            response.sendFile(path.join(__dirname, "..", "Frontend", "error.html"))
+        }
+    },
+    function(request, response){
+        response.send("Signed in successfully")
+    }
+)
 
-app.get("/read", function(req, res){
+app.get("/read", async function(req, res){
     //mongodb find and give
-    response.json()
+    var studentsObj = await StudentModel.find()
+    response.json(studentsObj)
 })
 
-app.post("/create", function(req, res){
+app.post("/create", async function(req, res){
     let rollInput = request.body.rollNo
     let nameInput = request.body.name    
     let gradeInput = request.body.grade
     let emailInput = request.body.email
     //mongodb create a student
-    
+    var obj = {
+        "roll" : rollInput,
+        "name" : nameInput,
+        "grade" : gradeInput,
+        "email" : emailInput
+    }
+    var student = new StudentModel(obj);
+    var rollExisting = await StudentModel.find({"roll":rollInput})
+
+    if(rollExisting != ""){
+        await student.save()
+        response.send("Student saved")
+    }
+    else{
+        response.send("Student already exists")
+    }
 })
 
-app.post("/update", function(req, res){
+app.post("/update", async function(req, res){
     let rollInput = request.body.rollNo
     let nameInput = request.body.name    
     let gradeInput = request.body.grade
     let emailInput = request.body.email
     //mongodb update a student by their roll number
+    await StudentModel.findOneAndUpdate({roll : rollInput},{name : nameInput, grade : gradeInput, email : emailInput})
+    response.send("Student updated")
 })
 
-app.post("/delete", function(req, res){
+app.post("/delete", async function(req, res){
     let rollInput = request.body.rollNo
+    var studentToDelete = StudentModel.findById({"roll":rollInput})
+    await studentToDelete.deleteOne()
     //mongodb delete a student by their roll number
 })
 
