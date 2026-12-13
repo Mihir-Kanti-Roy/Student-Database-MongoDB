@@ -582,7 +582,7 @@
               <input type="text" id="add-name" name="name" placeholder="Enter student full name" required>
             </div>
             <div class="field">
-              <label for="add-course">Grade / Course</label>
+              <label for="add-course">Grade</label>
               <input type="text" id="add-course" name="course" placeholder="e.g., Grade 10 / B.Sc. CS" required>
             </div>
             <div class="field">
@@ -592,7 +592,7 @@
           </div>
           <div class="modal-footer">
             <a href="#" class="btn btn-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary">Save Student</button>
+            <button onclick="saveStudent()" type="submit" class="btn btn-primary">Save Student</button>
           </div>
         </form>
       </div>
@@ -629,7 +629,7 @@
           </div>
           <div class="modal-footer">
             <a href="#" class="btn btn-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary">Update Student</button>
+            <button type="submit" onclick="updateStudent()" class="btn btn-primary">Update Student</button>
           </div>
         </form>
       </div>
@@ -652,11 +652,38 @@
         </div>
         <div class="modal-footer">
           <a href="#" class="btn btn-secondary">Cancel</a>
-          <a href="#deleted" class="btn btn-danger">Confirm Delete</a>
+          <a onclick="deleteStudent()" class="btn btn-danger">Confirm Delete</a>
         </div>
       </div>
     </div>
   </div>
+<script>
+  async function saveStudent(){
+    var rollNo = document.getElementById("add-roll").value
+    var name = document.getElementById("add-name").value
+    var grade = document.getElementById("add-course").value
+    var email = document.getElementById("add-email").value
+    var teacherAssigned = localStorage.getItem("teacherLoggedIn")
 
+    var studentObj = {
+        rollNo : rollNo,
+        studentName : name,
+        grade : grade,
+        email : email,
+        teacherAssigned : teacherAssigned
+    }
+
+    var response = await fetch("/saveStudent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(object),
+        });
+
+    var textResponse = await response.text()
+    alert(textResponse)    
+  }
+</script>
 </body>
 </html>

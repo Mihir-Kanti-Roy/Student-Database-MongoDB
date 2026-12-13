@@ -10,6 +10,7 @@ app.use(cookieParser())
 
 // getting-started.js
 const mongoose = require('mongoose');
+const { request } = require("http")
 
 main().catch(err => console.log(err));
 
@@ -38,6 +39,10 @@ const StudentModel = mongoose.model('Student', studentSchema);
 
 app.get("/", function(request, response){
     response.sendFile(path.join(__dirname, "..", "Frontend", "index.html"))
+})
+
+app.get("/error", function(request, response){
+    response.sendFile(path.join(__dirname, "..", "Frontend", "error.html"))
 })
 
 app.get("/studentDatabase",
@@ -72,7 +77,7 @@ app.post("/signup", async function(request, response){
     var teacher = new TeacherModel(obj);
     var emailExisting = await TeacherModel.find({"email":emailInput})
 
-    if(emailExisting != ""){
+    if(emailExisting != []){
         await teacher.save()
         response.send("Teacher saved")
     }
@@ -82,16 +87,17 @@ app.post("/signup", async function(request, response){
     //show homepage after this
 })
 
-app.post("/signin", async function(request, response){
+app.post("/signin", async function(request, response, next){
     let emailInput = request.body.email
     let passwordInput = request.body.password
     // check for same email in db
     var userExisting = await TeacherModel.find({"email":emailInput, "password":passwordInput})
-        if(userExisting != ""){
+    console.log(userExisting)
+        if(userExisting != []){
             next()
         }
         else{
-            response.sendFile(path.join(__dirname, "..", "Frontend", "error.html"))
+            response.send("Email or password did not match")
         }
     },
     function(request, response){
@@ -105,22 +111,24 @@ app.get("/read", async function(req, res){
     response.json(studentsObj)
 })
 
-app.post("/create", async function(req, res){
+app.post("/saveStudent", async function(req, res){
     let rollInput = request.body.rollNo
     let nameInput = request.body.name    
     let gradeInput = request.body.grade
     let emailInput = request.body.email
+    let teacherAssigned = request.body.teacherAssigned
     //mongodb create a student
     var obj = {
         "roll" : rollInput,
         "name" : nameInput,
         "grade" : gradeInput,
-        "email" : emailInput
+        "email" : emailInput,
+        "teacherAssigned" : teacherAssigned
     }
     var student = new StudentModel(obj);
     var rollExisting = await StudentModel.find({"roll":rollInput})
-
-    if(rollExisting != ""){
+    console.log(rollExisting)
+    if(rollExisting != []){
         await student.save()
         response.send("Student saved")
     }

@@ -169,11 +169,11 @@ async function signUp(){
         });
 
     var textResponse = await response.text()
-    if(textResponse == "Authenticated"){
-        
-        window.location.href = "/landing"
+    if(textResponse == "Teacher saved"){   
+        localStorage.setItem("teacherLoggedIn", email)     
+        window.location.href = "/studentDatabase"
     }
-    else if(textResponse == "User already exists"){
+    else if(textResponse == "Teacher already exists"){
         alert("This email is already registered with us")
     }
 }
@@ -197,8 +197,9 @@ async function signIn(){
     
     var textResponse = await response.text()
     // console.log(textResponse)
-    if(textResponse != "Please sign up!" || textResponse != "Email or password did not match"){
-        window.location.href = "/landing"
+    if(textResponse != "Email or password did not match"){
+        localStorage.setItem("teacherLoggedIn", email)
+        window.location.href = "/studentDatabase"
     }
     else{
         alert(textResponse)
